@@ -80,6 +80,10 @@ export async function install(path: string): Promise<ApplyResult> {
       // on TCL, TclAppBoot blocks both by default. The op is APP_AUTO_START on Google TV 12 (G10) and AUTO_START on
       // Google TV 14 (tcl9618): both are tried, the unknown one only errors. Saved, or a reboot drops it.
       if (info.package === 'co.muzcast.tv' || info.package === 'com.gathin.tvhome') await T.sh(TASK, `appops set ${info.package} APP_AUTO_START allow 2>/dev/null; appops set ${info.package} AUTO_START allow 2>/dev/null; appops write-settings 2>/dev/null; echo autostart-granted`)
+      // Muzcast Nûr (the lamps) is woken by the launcher through its content provider, for the phone's light commands
+      // and the Lumière cinéma: TclAppBoot refuses that start unless the callee has ASSOC_START (seen on Google TV 14,
+      // tcl9618, 2026-12-11), and its own start by the system unless it has the auto start op.
+      if (info.package === 'co.muzcast.lights') await T.sh(TASK, `appops set ${info.package} ASSOC_START allow 2>/dev/null; appops set ${info.package} APP_AUTO_START allow 2>/dev/null; appops set ${info.package} AUTO_START allow 2>/dev/null; appops write-settings 2>/dev/null; echo autostart-granted`)
       // The Muzcast launcher turns its Home key service back on after each update (TCL drops it on every reinstall)
       // and picks its own screensaver: both need secure settings, granted here as for CleanMyTV Home.
       if (info.package === 'com.gathin.tvhome') await T.sh(TASK, `pm grant ${info.package} android.permission.WRITE_SECURE_SETTINGS 2>/dev/null; echo settings-granted`)
